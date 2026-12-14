@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dasbor Guru - Rekap Nilai Transisi Morph</title>
+  <style>
+    :root {
+      --bg-deep: #060918;
+      --bg-card: #101733;
+      --bg-card-alt: #162047;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #172554 0%, #060918 55%, #03050d 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 26px 18px 60px;
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 23, 51, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-cyan);
+    }
+
+    .teacher-badge {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { font-size: 1.65rem; color: #ffffff; margin-bottom: 6px; }
+    p { margin-bottom: 12px; }
+    .muted { color: var(--text-muted); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .stat-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .input-field {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #080d22;
+      color: #ffffff;
+      font-size: 0.94rem;
+      min-width: 240px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); color: #060918; }
+    .btn-emerald { background: var(--accent-emerald); color: #060918; }
+    .btn-secondary { background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border-soft); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-card-alt);
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .score-high { background: rgba(52, 211, 153, 0.18); color: var(--accent-emerald); }
+    .score-mid { background: rgba(251, 191, 36, 0.18); color: var(--accent-amber); }
+    .score-low { background: rgba(251, 113, 133, 0.18); color: var(--accent-rose); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div class="brand-tag">
+        <span>TRANSISI <i>MORPH</i> DI POWERPOINT</span>
+      </div>
+      <span class="teacher-badge">Dasbor Khusus Guru</span>
+    </div>
+
+    <div class="card">
+      <h1>Rekapitulasi Nilai Asesmen <i>Morph</i> Siswa</h1>
+      <p class="muted">
+        Data nilai siswa diambil langsung dari Google Sheets yang terhubung dengan asesmen siswa. Klik <strong>Muat Ulang Data</strong> untuk memperbarui daftar nilai terbaru.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Siswa Mengerjakan</div>
+          <div class="stat-val" style="color: var(--accent-cyan);" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rata-Rata Nilai Kelas</div>
+          <div class="stat-val" style="color: var(--accent-emerald);" id="statAvg">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nilai Tertinggi</div>
+          <div class="stat-val" style="color: var(--accent-amber);" id="statMax">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nilai Terendah</div>
+          <div class="stat-val" style="color: var(--accent-rose);" id="statMin">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input
+          type="text"
+          id="searchFilter"
+          class="input-field"
+          placeholder="Cari nama siswa atau kelas..."
+          oninput="renderTable()"
+        />
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button class="btn btn-primary" onclick="fetchFromServer()">Muat Ulang Data</button>
+          <button class="btn btn-emerald" onclick="exportCSV()">Unduh Excel (CSV)</button>
+          <button class="btn btn-secondary" onclick="copyReport()">Salin Laporan Teks</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Siswa</th>
+              <th>Kelas</th>
+              <th>Jawaban Benar</th>
+              <th>Skor Akhir</th>
+              <th>Kategori</th>
+              <th>Waktu Selesai</th>
+            </tr>
+          </thead>
+          <tbody id="scoreTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--text-muted);">Memuat data nilai dari server...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxG8csUOsAGoLUVAF4NPGADZT18neQbZ6-_Y-oQYICM3KQU8DSj51wmGNrdJrZqgCKI_Q/exec';
+    let cachedRecords = [];
+
+    function getCategory(score) {
+      if (score >= 85) return { label: 'Sangat Baik', cls: 'score-high' };
+      if (score >= 70) return { label: 'Tuntas', cls: 'score-mid' };
+      return { label: 'Perlu Bimbingan', cls: 'score-low' };
+    }
+
+    async function fetchFromServer() {
+      const tbody = document.getElementById('scoreTableBody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Memuat data nilai dari server...</td></tr>';
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        cachedRecords = Array.isArray(data) ? data.filter(r => r && r.name) : [];
+        renderTable();
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--accent-rose);">Gagal memuat data dari Google Sheets. Pastikan deployment Apps Script diatur ke Siapa saja (Anyone).</td></tr>';
+      }
+    }
+
+    function renderTable() {
+      const keyword = document.getElementById('searchFilter').value.trim().toLowerCase();
+      const filtered = cachedRecords.filter(r =>
+        String(r.name).toLowerCase().includes(keyword) ||
+        String(r.className).toLowerCase().includes(keyword)
+      );
+
+      document.getElementById('statTotal').textContent = cachedRecords.length;
+
+      if (cachedRecords.length === 0) {
+        document.getElementById('statAvg').textContent = '0';
+        document.getElementById('statMax').textContent = '0';
+        document.getElementById('statMin').textContent = '0';
+      } else {
+        const scores = cachedRecords.map(r => Number(r.score) || 0);
+        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+        document.getElementById('statAvg').textContent = avg;
+        document.getElementById('statMax').textContent = Math.max(...scores);
+        document.getElementById('statMin').textContent = Math.min(...scores);
+      }
+
+      const tbody = document.getElementById('scoreTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Belum ada data nilai siswa yang masuk.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const scoreNum = Number(r.score) || 0;
+        const cat = getCategory(scoreNum);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${escapeHtml(r.className)}</td>
+            <td>${escapeHtml(r.correct)} / ${escapeHtml(r.total)}</td>
+            <td><span class="score-pill ${cat.cls}">${scoreNum}</span></td>
+            <td>${cat.label}</td>
+            <td>${escapeHtml(r.time)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyReport() {
+      if (cachedRecords.length === 0) return alert('Belum ada data nilai siswa untuk disalin.');
+      let text = 'REKAPITULASI NILAI ASESMEN TRANSISI MORPH\n';
+      cachedRecords.forEach((r, i) => {
+        text += `${i + 1}. ${r.name} | ${r.className} | ${r.correct}/${r.total} | ${r.score} | ${r.time}\n`;
+      });
+      navigator.clipboard.writeText(text).then(() => alert('Laporan rekap nilai berhasil disalin.'));
+    }
+
+    function exportCSV() {
+      if (cachedRecords.length === 0) return alert('Belum ada data nilai siswa untuk diunduh.');
+      let csv = 'No,Nama Siswa,Kelas,Jawaban Benar,Total Soal,Skor Akhir,Waktu Selesai\n';
+      cachedRecords.forEach((r, i) => {
+        csv += `${i + 1},"${String(r.name).replace(/"/g, '""')}","${String(r.className).replace(/"/g, '""')}",${r.correct},${r.total},${r.score},"${String(r.time).replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Rekap_Nilai_Asesmen_Morph.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    fetchFromServer();
+  </script>
+</body>
+</html>
